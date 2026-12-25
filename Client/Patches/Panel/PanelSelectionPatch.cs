@@ -1,11 +1,12 @@
 ﻿using EFT.UI;
 using EFT.UI.DragAndDrop;
 using HarmonyLib;
-using SPT.Reflection.Patching;
 using System.Reflection;
 using EFT.InventoryLogic;
 using EFT.Trading;
+using Il2CppInterop.Runtime;
 using OpenBarters.Controllers;
+using SPTushonka.Reflection.Patching;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -21,28 +22,29 @@ public class PanelSelectionPatch : ModulePatch {
 
     // runs on every offer selection, builds ui the first time then enforces toggle state
     [PatchPostfix]
-    private static void Postfix(BarterSchemePanel __instance, Transform ____requisitesContainer, ScrollRect ____mainPart) {
+    private static void Postfix(BarterSchemePanel __instance) {
         // one time setup
         if (BarterTradingTable == null) {
             TraderDealScreen traderDealScreen = __instance.GetComponentInParent<TraderDealScreen>();
-            var tradingTable = (TradingTable)AccessTools.Field(typeof(TraderDealScreen), "_tradingTable").GetValue(traderDealScreen);
+            var              tradingTable     = traderDealScreen._tradingTable;
 
             SellTab = traderDealScreen._sellTab;
 
             // placeholder in the window's layout. centering component keeps the grid on the viewport
-            var slot = new GameObject("Barter Grid Slot", typeof(RectTransform), typeof(LayoutElement), typeof(BarterGridCentering)) {
+            var slot = new GameObject("Barter Grid Slot", Il2CppType.From(typeof(RectTransform)), Il2CppType.From(typeof(LayoutElement)), Il2CppType
+                                          .From(typeof(BarterGridCentering))) {
                 // copy the ui layer so the clone renders
-                layer = ____mainPart.content.gameObject.layer
+                layer = __instance._mainPart.content.gameObject.layer
             };
 
-            MainViewport = ____mainPart.viewport;
+            MainViewport = __instance._mainPart.viewport;
 
             // whole ribbon image + text as child
             // this is hidden via HideValidDealWarningPatch
-            Transform? validWarning = ____mainPart.content.Find("BarterPanel/ValidWarning");
+            Transform? validWarning = __instance._mainPart.content.Find("BarterPanel/ValidWarning");
 
             // false = keep ui-local position/scale
-            slot.transform.SetParent(____mainPart.content, false);
+            slot.transform.SetParent(__instance._mainPart.content, false);
 
             BarterGridSlot = (RectTransform)slot.transform;
             SlotLayout     = slot.GetComponent<LayoutElement>();
@@ -61,8 +63,7 @@ public class PanelSelectionPatch : ModulePatch {
             cloneRt.anchoredPosition = Vector2.zero;
 
             // reflect the grid view for our clone
-            BarterTradingTableGridView = (TradingTableGridView)AccessTools.Field(typeof(TradingTable), "_tableGridView")
-                                                                          .GetValue(BarterTradingTable);
+            BarterTradingTableGridView = BarterTradingTable._tableGridView;
 
             // the whole buy window scrolls
             ScrollRect scroll = BarterTradingTableGridView.GetComponentInParent<ScrollRect>(true);
@@ -135,7 +136,7 @@ public class PanelSelectionPatch : ModulePatch {
             Current!.ClearBarterItems();
         }
         catch (Exception ex) {
-            Plugin.Log.LogError(ex);
+            Plugin.LOG.LogError(ex);
         }
 
         // a barter has at least one non-money req. cash offers don't get the toggle
@@ -146,7 +147,7 @@ public class PanelSelectionPatch : ModulePatch {
 
         if (hasOffer && isBarter) {
             // restore the player's last choice
-            ApplyToggle(OpenBarterToggle.isOn, ____requisitesContainer);
+            ApplyToggle(OpenBarterToggle.isOn, __instance._requisitesContainer);
             // second refresh once the toggle is visible. un-greys the new barter's required items
             TraderAssortment?.PreparedItemsChanged.Invoke();
 
@@ -157,7 +158,7 @@ public class PanelSelectionPatch : ModulePatch {
         }
         else {
             // cash offer or no offer
-            ApplyToggle(false, ____requisitesContainer);
+            ApplyToggle(false, __instance._requisitesContainer);
         }
 
         // re-evaluate the warning now that the toggle's visibility is settled (it was checked before we set the toggle)

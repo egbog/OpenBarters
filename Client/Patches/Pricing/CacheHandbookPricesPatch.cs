@@ -1,15 +1,15 @@
 ﻿using EFT.HandBook;
 using EFT.UI.Ragfair;
-using SPT.Reflection.Patching;
 using System.Reflection;
 using Comfort.Common;
+using SPTushonka.Reflection.Patching;
 using static OpenBarters.Controllers.OpenBarterController;
 
 namespace OpenBarters.Patches.Pricing;
 
 public class CacheHandbookPricesPatch : ModulePatch {
     protected override MethodBase GetTargetMethod() {
-        return typeof(RagFair).GetMethod("RefreshItemPrices", BindingFlags.Instance | BindingFlags.Public);
+        return typeof(AddOfferWindow).GetMethod("Show", BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly);
     }
 
     // flea's add-offer window overwrites handbook prices with flea prices; snapshot the originals first
@@ -23,7 +23,7 @@ public class CacheHandbookPricesPatch : ModulePatch {
             HandbookPrices = new Dictionary<string, float>();
 
             // store all handbook prices
-            foreach (KeyValuePair<string, HandbookNode> node in Singleton<Handbook>.Instance.AllNodes) {
+            foreach (var node in Singleton<Handbook>.Instance.AllNodes) {
                 HandbookPrices.Add(node.Key, node.Value.Data.Price);
             }
         }

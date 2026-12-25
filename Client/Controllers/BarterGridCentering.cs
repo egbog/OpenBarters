@@ -5,7 +5,7 @@ namespace OpenBarters.Controllers;
 
 // keeps the barter grid centred on the window's viewport; the slot can shift after layout settles (Content's width
 // follows its children's text), so re-check every frame while the grid is visible
-public class BarterGridCentering : MonoBehaviour {
+public class BarterGridCentering(IntPtr ptr) : MonoBehaviour(ptr) {
     private void LateUpdate() {
         if (MainViewport == null || BarterTradingTable == null) {
             return;

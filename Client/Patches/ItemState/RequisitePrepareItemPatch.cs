@@ -1,6 +1,6 @@
 ﻿using System.Reflection;
 using EFT.Trading;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using static OpenBarters.Controllers.OpenBarterController;
 
 namespace OpenBarters.Patches.ItemState;

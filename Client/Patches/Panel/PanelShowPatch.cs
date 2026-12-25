@@ -7,8 +7,8 @@ using EFT.UI;
 using EFT.UI.Ragfair;
 using OpenBarters.Controllers;
 using OpenBarters.Localization;
-using SPT.Reflection.Patching;
 using System.Reflection;
+using SPTushonka.Reflection.Patching;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -25,8 +25,7 @@ public class PanelShowPatch : ModulePatch {
 
     // set state before first Show call
     [PatchPrefix]
-    private static bool Prefix(BarterSchemePanel __instance, Assortment traderAssortment, UpdatableToggle ____autoFillRequirements,
-                               Transform         ____requisitesContainer) {
+    private static bool Prefix(BarterSchemePanel __instance, Assortment traderAssortment) {
         Trader trader = traderAssortment._trader;
 
         // rebuild our basket for each trader
@@ -37,7 +36,7 @@ public class PanelShowPatch : ModulePatch {
 
         // build the toggle button once, clones auto-fill checkbox
         if (OpenBarterToggle == null) {
-            OpenBarterToggle      = Object.Instantiate(____autoFillRequirements, __instance.transform.parent, false);
+            OpenBarterToggle      = Object.Instantiate(__instance._autoFillRequirements, __instance.transform.parent, false);
             OpenBarterToggle.name = "OpenBarterToggle";
             _barterIconSet        = false;
             RectTransform rt                     = OpenBarterToggle.RectTransform();
@@ -53,7 +52,7 @@ public class PanelShowPatch : ModulePatch {
 
             // add our toggle listener
             OpenBarterToggle.onValueChanged.AddListener(useGrid => {
-                ApplyToggle(useGrid, ____requisitesContainer);
+                ApplyToggle(useGrid, __instance._requisitesContainer);
 
                 // re-run each slot's UpdateValues so the value labels follow the toggle
                 foreach (Requisite req in OpenBarterController.TraderAssortment?.CurrentRequisites ?? []) {
@@ -101,12 +100,12 @@ public class PanelShowPatch : ModulePatch {
 
     // clone exists by now
     [PatchPostfix]
-    private static void Postfix(Assortment ____traderAssortment, InventoryController ____inventoryController) {
+    private static void Postfix(BarterSchemePanel __instance) {
         if (BarterTradingTableGridView != null) {
             // reshow every open so the grid view uses the current trader's grid + assortment
             BarterTradingTableGridView.Show(Current!.BarterTableGrid,
-                                            ____traderAssortment,
-                                            ____inventoryController,
+                                            __instance._traderAssortment,
+                                            __instance._inventoryController,
                                             ItemUiContext.Instance);
 
             var     cloneRt = (RectTransform)BarterTradingTable!.transform;

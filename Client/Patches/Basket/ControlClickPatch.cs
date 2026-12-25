@@ -1,8 +1,10 @@
-﻿using System.Reflection;
-using EFT.Communications;
+﻿using EFT.Communications;
 using EFT.InventoryLogic;
 using EFT.Trading;
-using SPT.Reflection.Patching;
+using EFT.UI;
+using EFT.UI.DragAndDrop;
+using SPTushonka.Reflection.Patching;
+using System.Reflection;
 using static OpenBarters.Controllers.OpenBarterController;
 
 namespace OpenBarters.Patches.Basket;
@@ -50,5 +52,21 @@ public class ControlClickPatch : ModulePatch {
 
         __result = false;
         return false;
+    }
+}
+
+public class ChangeModePatch : ModulePatch {
+    protected override MethodBase GetTargetMethod() {
+        return typeof(TradingItemContext).GetMethod("ChangeMode", BindingFlags.Instance | BindingFlags.Public);
+    }
+
+    // ctrl+click switches to the sell tab first. skip that in barter mode
+    [PatchPrefix]
+    private static bool Prefix(ETradeMode mode) {
+        if (ToggleActive() && mode == ETradeMode.Sale) {
+            // stay on the buy tab so the item goes to the basket
+            return false;
+        }
+        return true;
     }
 }

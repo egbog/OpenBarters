@@ -6,7 +6,7 @@
  * */
 
 using BepInEx;
-using BepInEx.Bootstrap;
+using BepInEx.Unity.IL2CPP;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using OpenBarters.Controllers;
@@ -20,15 +20,17 @@ using UnityEngine;
 
 namespace OpenBarters;
 
-[BepInPlugin("com.egbog.openbarters", PluginInfo.PLUGIN_NAME, PluginInfo.PLUGIN_VERSION)]
+[BepInPlugin("com.egbog.openbarters", "OpenBarters", "1.3.0")]
+[BepInDependency("com.sptushonka.core")]
 [BepInDependency("com.tyfon.uifixes", BepInDependency.DependencyFlags.SoftDependency)]
 [BepInProcess("EscapeFromTarkov.exe")]
-public class Plugin : BaseUnityPlugin {
-    public static readonly ManualLogSource    Log = BepInEx.Logging.Logger.CreateLogSource("OpenBarters");
+public class Plugin : BasePlugin {
+    public static ManualLogSource    LOG;
     public static          ConfigEntry<float> SubstitutePriceMultiplier { get; private set; } = null!;
     public static          ConfigEntry<float> MinimumValueFactor        { get; private set; } = null!;
 
-    private void Awake() {
+    public override void Load() {
+        LOG = Log;
         SubstitutePriceMultiplier = Config.Bind("Pricing",
                                                 "Substitute price multiplier",
                                                 1.0f,
@@ -76,8 +78,6 @@ public class Plugin : BaseUnityPlugin {
             }
         };
 
-        Logger.LogInfo($"Plugin {PluginInfo.PLUGIN_GUID} is loaded!");
-
         new PanelShowPatch().Enable();
         new PanelSelectionPatch().Enable();
         new PanelClosePatch().Enable();
@@ -90,6 +90,7 @@ public class Plugin : BaseUnityPlugin {
         new DealButtonTogglePatch().Enable();
         new DealButtonClickPatch().Enable();
         new ControlClickPatch().Enable();
+        new ChangeModePatch().Enable();
         new SkipAddListenerOnClonePatch().Enable();
         new PrepareToSellPatch().Enable();
         new RequisitePrepareItemPatch().Enable();
@@ -97,8 +98,10 @@ public class Plugin : BaseUnityPlugin {
         new CacheHandbookPricesPatch().Enable();
         new RequisiteClickRemovePatch().Enable();
 
-        if (Chainloader.PluginInfos.ContainsKey("com.tyfon.uifixes")) {
+        if (IL2CPPChainloader.Instance.Plugins.ContainsKey("com.tyfon.uifixes")) {
             new UIFixesAutoSwitchPatch().Enable();
         }
+        
+        Log.LogInfo($"Plugin {MetadataHelper.GetMetadata(this).GUID} is loaded!");
     }
 }

@@ -2,7 +2,7 @@
 using EFT;
 using EFT.InventoryLogic;
 using OpenBarters.Controllers;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using static OpenBarters.Controllers.OpenBarterController;
 
 namespace OpenBarters.Patches.ItemState;

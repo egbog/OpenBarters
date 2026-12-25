@@ -1,6 +1,6 @@
 ﻿using System.Reflection;
 using EFT.UI;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using UnityEngine;
 using static OpenBarters.Controllers.OpenBarterController;
 
@@ -13,9 +13,9 @@ public class HideValidDealWarningPatch : ModulePatch {
 
     // vanilla reshows this ribbon on every selection or validity change
     [PatchPostfix]
-    private static void Postfix(GameObject ____validSchemeWarning) {
+    private static void Postfix(BarterSchemePanel __instance) {
         if (ToggleActive()) {
-            ____validSchemeWarning.SetActive(false);
+            __instance._validSchemeWarning.SetActive(false);
         }
     }
 }

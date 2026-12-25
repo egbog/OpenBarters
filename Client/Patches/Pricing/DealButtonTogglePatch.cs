@@ -1,8 +1,8 @@
 ﻿using EFT.UI;
-using SPT.Reflection.Patching;
 using System.Reflection;
 using EFT.InventoryLogic;
 using EFT.Trading;
+using SPTushonka.Reflection.Patching;
 using static OpenBarters.Controllers.OpenBarterController;
 
 namespace OpenBarters.Patches.Pricing;
@@ -14,7 +14,7 @@ public class DealButtonTogglePatch : ModulePatch {
 
     // in barter mode, the deal button follows the basket instead of vanilla's "you have the required items" check
     [PatchPostfix]
-    private static void Postfix(TraderDealScreen __instance, DefaultUIButton ____dealButton) {
+    private static void Postfix(TraderDealScreen __instance) {
         if (ToggleActive() && __instance.TradeMode == ETradeMode.Purchase) {
             Trader     trader       = Current!.CurrentTrader;
             Assortment assortment   = trader.CurrentAssortment;
@@ -29,7 +29,7 @@ public class DealButtonTogglePatch : ModulePatch {
             int basketValue   = Current.GetBasketValue().Amount;
 
             // computed fresh: this runs before the price display updates in OnPriceChanged
-            ____dealButton.Interactable = CanTrade(basketValue, requiredValue) && canTrade;
+            __instance._dealButton.Interactable = CanTrade(basketValue, requiredValue) && canTrade;
         }
     }
 }

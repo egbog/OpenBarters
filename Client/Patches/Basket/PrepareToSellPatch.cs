@@ -1,10 +1,10 @@
 ﻿using EFT.InventoryLogic;
 using EFT.Trading;
-using SPT.Reflection.Patching;
 using System.Reflection;
 using EFT;
 using EFT.UI;
 using OpenBarters.Localization;
+using SPTushonka.Reflection.Patching;
 using UIFixesInterop;
 using UnityEngine;
 using static OpenBarters.Controllers.OpenBarterController;

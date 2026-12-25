@@ -1,8 +1,7 @@
 ﻿using EFT.UI.DragAndDrop;
 using HarmonyLib;
-using SPT.Reflection.Patching;
 using System.Reflection;
-using EFT.UI;
+using SPTushonka.Reflection.Patching;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using static OpenBarters.Controllers.OpenBarterController;
@@ -19,10 +18,9 @@ public class UIFixesAutoSwitchPatch : ModulePatch {
 
     [HarmonyPriority(Priority.First)]
     [PatchPrefix]
-    private static bool Prefix(TradingItemView __instance, PointerEventData.InputButton button, ETradingItemViewType ____itemViewType,
-                               bool            ____canSelect) {
-        if (button != PointerEventData.InputButton.Left || !ToggleActive() || ____itemViewType == ETradingItemViewType.TradingTable ||
-            ____canSelect                               || !(Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))) {
+    private static bool Prefix(TradingItemView __instance, PointerEventData.InputButton button) {
+        if (button != PointerEventData.InputButton.Left || !ToggleActive() || __instance._itemViewType == ETradingItemViewType.TradingTable ||
+            __instance._canSelect                               || !(Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))) {
             return true;
         }
 

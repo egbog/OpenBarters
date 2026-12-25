@@ -6,9 +6,11 @@ using EFT.InventoryLogic;
 using EFT.Trading;
 using EFT.UI;
 using EFT.UI.DragAndDrop;
+using SPTushonka.Reflection.Il2Cpp;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Grid = EFT.InventoryLogic.Grid;
 
 namespace OpenBarters.Controllers;
 
@@ -47,7 +49,7 @@ public class OpenBarterController {
 
         // fake stash + grid to hold basket clones
         Stash barterStash = itemFactoryClass.CreateFakeStash(null);
-        BarterTableGrid = new Grid("barterTable", 7, 10, false, [], barterStash); // 7 columns fit buy window's viewport
+        BarterTableGrid = new Grid("barterTable", 7, 10, false, Array.Empty<ItemFilter>(), barterStash); // 7 columns fit buy window's viewport
         barterStash.Grids[0] = BarterTableGrid;
         TraderController = new ItemController(barterStash, trader.Id, trader.Settings.Nickname.Localized(null), true, EOwnerType.Profile);
     }
@@ -124,7 +126,7 @@ public class OpenBarterController {
 
         const string text  = "Cannot discard barter item: ";
         Error        error = operationResult.Error;
-        Plugin.Log.LogWarning(text + error);
+        Plugin.LOG.LogWarning(text + error);
         return false;
     }
 
@@ -228,7 +230,7 @@ public class OpenBarterController {
         }
 
         if (assortment.TransactionInProgress) {
-            Plugin.Log.LogError("Cannot purchase while transaction is in progress");
+            Plugin.LOG.LogError("Cannot purchase while transaction is in progress");
             return;
         }
 
@@ -237,7 +239,7 @@ public class OpenBarterController {
 
         // re check the deal gate
         if (!CanTrade(basketValue, requiredValue)) {
-            Plugin.Log.LogError("Insufficient basket value to complete the barter transaction");
+            Plugin.LOG.LogError("Insufficient basket value to complete the barter transaction");
             return;
         }
 
@@ -246,7 +248,7 @@ public class OpenBarterController {
         int  quantity     = assortment.CurrentQuantity;
 
         if (selectedItem == null) {
-            Plugin.Log.LogError("No item selected for purchase");
+            Plugin.LOG.LogError("No item selected for purchase");
             return;
         }
 
@@ -265,7 +267,8 @@ public class OpenBarterController {
                 assortment.SelectItem(null);
             }
 
-            IResult result = await assortment._trading.ConfirmPurchase(CurrentTrader.Id, selectedItem.Id, quantity, 0, references);
+            IResult result = await assortment._trading.ConfirmPurchase(CurrentTrader.Id, selectedItem.Id, quantity, 0, references)
+                                             .AsManaged();
 
             if (result.Succeed) {
                 selectedItem.BuyRestrictionCurrent += quantity;
@@ -274,7 +277,7 @@ public class OpenBarterController {
                 Singleton<GUISounds>.Instance.PlayUISound(EUISoundType.TradeOperationComplete);
 
                 if (!CurrentTrader.AssortmentLoading) {
-                    await assortment.UpdateAssortment(true);
+                    await assortment.UpdateAssortment(true).AsManaged();
                 }
             }
             else {
@@ -285,15 +288,15 @@ public class OpenBarterController {
                     assortment.SelectItem(null);
 
                     if (EBackendErrorCode.PriceChanged.EqualsToInt(errorCode) && !CurrentTrader.AssortmentLoading) {
-                        await assortment.UpdateAssortment(true);
+                        await assortment.UpdateAssortment(true).AsManaged();
                     }
                 }
 
-                Plugin.Log.LogError($"{result.ErrorCode}: {result.Error}");
+                Plugin.LOG.LogError($"{result.ErrorCode}: {result.Error}");
             }
         }
         catch (Exception e) {
-            Plugin.Log.LogError(e.ToString());
+            Plugin.LOG.LogError(e.ToString());
         }
         finally {
             assortment.TransactionInProgress = false;
@@ -307,7 +310,7 @@ public class OpenBarterController {
 
     // basket covers the required value; zero only counts when every requirement is filled with exact items
     public static bool CanTrade(int basketValue, int requiredValue) {
-        bool allReqsMet = TraderAssortment?.CurrentRequisites.TrueForAll(req => req.Enough) == true;
+        bool allReqsMet = TraderAssortment?.CurrentRequisites.All(req => req.Enough) == true;
         return (requiredValue > 0 || allReqsMet) && basketValue >= requiredValue;
     }
 

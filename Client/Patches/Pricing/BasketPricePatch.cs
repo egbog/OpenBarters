@@ -3,7 +3,7 @@ using EFT.InventoryLogic;
 using EFT.UI;
 using EFT;
 using OpenBarters.Localization;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using UnityEngine;
 using static OpenBarters.Controllers.OpenBarterController;
 

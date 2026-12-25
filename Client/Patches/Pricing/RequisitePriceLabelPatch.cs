@@ -1,8 +1,8 @@
 ﻿using EFT.InventoryLogic;
 using EFT.Trading;
 using EFT.UI;
-using SPT.Reflection.Patching;
 using System.Reflection;
+using SPTushonka.Reflection.Patching;
 using TMPro;
 using UnityEngine;
 using static OpenBarters.Controllers.OpenBarterController;
@@ -17,7 +17,7 @@ public class RequisitePriceLabelPatch : ModulePatch {
 
     // show each requirement slot's prepared handbook value, what the exact items take off the required value
     [PatchPostfix]
-    private static void Postfix(TradingRequisitePanel __instance, Requisite ____requisite, TextMeshProUGUI ____count) {
+    private static void Postfix(TradingRequisitePanel __instance) {
         if (Current == null) {
             return;
         }
@@ -27,7 +27,7 @@ public class RequisitePriceLabelPatch : ModulePatch {
 
         // create value label if it doesn't exist yet
         if (!existing) {
-            valueText       = Object.Instantiate(____count, __instance.transform);
+            valueText       = Object.Instantiate(__instance._count, __instance.transform);
             valueText.name  = "OpenBarterValue";
             valueText.color = new Color(0.55f, 1.0f, 0.21f, 0.85f);
             RectTransform rt = valueText.GetComponent<RectTransform>();
@@ -41,10 +41,10 @@ public class RequisitePriceLabelPatch : ModulePatch {
         }
 
         if (valueText != null) {
-            double value = Current.GetUnitValue(____requisite);
-            valueText.gameObject.SetActive(ToggleActive() && ____requisite.PreparedItemsCount > 0 && value > 0);
+            double value = Current.GetUnitValue(__instance._requisite);
+            valueText.gameObject.SetActive(ToggleActive() && __instance._requisite.PreparedItemsCount > 0 && value > 0);
             valueText.text = $"+{CurrencyUtil.GetCurrencyChar(Current.CurrentTrader.Settings.Currency)} {TraderDealScreen.FormatPrice(
-                 (int)(value * Math.Min(____requisite.PreparedItemsCount, ____requisite.RequiredItemsCount)))}";
+                 (int)(value * Math.Min(__instance._requisite.PreparedItemsCount, __instance._requisite.RequiredItemsCount)))}";
 
             RectTransform rt = valueText.GetComponent<RectTransform>();
             rt.sizeDelta = new Vector2(valueText.preferredWidth, valueText.preferredHeight);
