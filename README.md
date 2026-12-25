@@ -52,7 +52,7 @@ Barters that require both money and items will only charge the items. There are 
 Currently translated into Russian and Simplified Chinese. Translations can easily be added by contributors by adding an entry in `Client/Localization/BarterValueText.cs`
 
 ## Compatibility
-Compatible with SPT 4.1.x
+Compatible with SPT 5.0.x
 Client only, no server mod required.
 
 Compatible with [UI Fixes](https://github.com/tyfon7/UIFixes):
