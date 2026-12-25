@@ -55,17 +55,15 @@ Currently translated into Russian and Simplified Chinese. Translations can easil
 Compatible with SPT 5.0.x
 Client only, no server mod required.
 
-Compatible with [UI Fixes](https://github.com/tyfon7/UIFixes):
-- Multi-select drags into the grid work, multi-selected stacks go in whole
-- "Autoswitch Buy/Sell when Trading" won't switch to the sell tab on barter Ctrl+clicks
+[UI Fixes](https://github.com/tyfon7/UIFixes) support carries over from SPT 4.1, but hasn't been tested on 5.0 yet:
+- Multi-select drags into the grid, multi-selected stacks go in whole
+- "Autoswitch Buy/Sell when Trading" shouldn't switch to the sell tab on barter Ctrl+clicks
 
 Compatible with [Fika](https://github.com/project-fika): install on each playing client only, not on the headless client.
 
 ## Building
-1. Install the [.NET SDK](https://dotnet.microsoft.com/download) (8 or newer).
-2. Create a `Client/dependencies` folder and copy these into it:
-   - From `<SPT install>/EscapeFromTarkov_Data/Managed`: `Assembly-CSharp.dll`, `Comfort.dll`, `ItemComponent.Types.dll`, `Sirenix.Serialization.dll`, `Unity.TextMeshPro.dll`, `UnityEngine.dll`, `UnityEngine.CoreModule.dll`, `UnityEngine.UI.dll`, `UnityEngine.UIModule.dll`, `UnityEngine.InputLegacyModule.dll`
-   - From `<SPT install>/BepInEx/plugins/spt`: `spt-common.dll`, `spt-reflection.dll`
+1. Install the [.NET SDK](https://dotnet.microsoft.com/download) (10 or newer).
+2. Clone the repo. The game and SPT references are downloaded from NuGet on the first build, `NuGet.Config` already points to the SP-Tushonka feed.
 3. (Optional) To deploy straight into your game on every build, create `Client/OpenBartersClient.csproj.user`:
    ```xml
    <Project>
@@ -79,9 +77,7 @@ Compatible with [Fika](https://github.com/project-fika): install on each playing
    - `dotnet build Client -c Debug` builds and deploys with debug symbols
    - `dotnet build Client -c Release` also packages `Client/dist/OpenBarters-<version>.zip`
 
-Both `Client/dependencies` and the `.user` file are gitignored.
-
-There's also a `Source-Debug` configuration that references a decompiled `Assembly-CSharp` project at `../Decompiled-SPT4.1.6/Assembly-CSharp` instead of the dll, so go-to-definition lands in readable source. It's only for browsing, it doesn't deploy.
+The `.user` file is gitignored.
 
 ## Contributing
 AI generated code will not be merged. Code you submit must be written and understood by you, for two reasons. First, I will not allow the codebase to become convoluted with complicated code no one understands. Second, this repo must stay aligned with the SPT Forge's stance on AI mods.
